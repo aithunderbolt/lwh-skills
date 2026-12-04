@@ -1786,6 +1786,16 @@
           "kind": "checkable",
           "proof": "test",
           "check": "Times are stored in UTC and shown in the user's time zone. A test saves a time in one time zone and reads it in another, and both show the same moment."
+        },
+        {
+          "name": "Regression tests",
+          "what": "A test added with every bug fix, so the same bug cannot come back unnoticed",
+          "applies": "every app",
+          "stage": "day-one",
+          "kind": "checkable",
+          "scope": "cross-cutting",
+          "proof": "review",
+          "check": "Every bug fix comes with a test that fails without the fix and passes with it, and the check command runs it."
         }
       ]
     },
