@@ -12,7 +12,8 @@ The user is away and cannot answer questions.
 Read: CLAUDE.md if it exists, <reference documents>, your task <task id> in <where the task
 text is>, then the work itself. If your task file has a "Not yet reviewed" section, an earlier
 reviewer ran out of room: review only what that section lists.
-Do not read .work/HANDOFF.md, .work/LOG.md or .work/DECISIONS.md.
+Do not read .work/LOG.md or .work/DECISIONS.md. Read .work/HANDOFF.md only for its open
+problems and next steps: you must carry them forward, and you need nothing else from it.
 
 Your job: <from the task, e.g. "try to reach another user's data", or "check the whole
 milestone against the plan">.

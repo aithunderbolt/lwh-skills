@@ -72,7 +72,8 @@ Handing off:
   1. Save your work, and commit it in a git project.
   2. Update <index file>.
   3. Overwrite .work/HANDOFF.md. Its first line is "Worker <N> · <time>". Then: done, in
-     progress, exact next steps, open problems, and the current result of the verification.
+     progress, exact next steps, open problems (copy forward any still unresolved from the
+     previous handoff), and the current result of the verification.
   4. Reply with a report of 10 lines or fewer:
      - one line per task you touched: its id and done, progressing (unfinished, with a clear
        next step) or stuck (you tried and cannot see a way forward, with the reason)

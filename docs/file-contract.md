@@ -181,7 +181,7 @@ For each paid service, pre-flight asks the user for a budget, and adds a step fo
 | File | Rule |
 |---|---|
 | `RUN.md` | First line `state: running`, `paused`, `stopped` or `finished`. Then how far to go, when to pause, skipped items, the worker budget (`worker budget: <N>`, default 25), budgets for paid services, handoff threshold (default 30%), where the index is, the reference documents, how work is verified, and in a git project the branch the work is on (`branch: <name>`) |
-| `HANDOFF.md` | Overwritten each time. First line `Worker <N> · <time>`. Then done, in progress, exact next steps, open problems, check command result |
+| `HANDOFF.md` | Overwritten each time with open problems carried forward. First line `Worker <N> · <time>`, or `Worker <N> · <time> · review` for a reviewer. Then done, in progress, exact next steps, open problems, check command result. A reviewer reads only the open problems and next steps |
 | `LOG.md` | One line per worker: time, worker number, each task with done / progressing / stuck, verification result, blocks used |
 | `DECISIONS.md` | One line per decision: `[technical]`, `[product]` or `[plan]`, what, why, worker and task. The outcome is added at the next pause: `accepted` or `changed: <task id>` for a decision the user saw, `recorded` for a purely technical one written into the plan without asking, `noted` for a line that was not a decision |
 | `REPORT.md` | What exists now, how to try it, which blocks were used and why, what's next, which `you` tasks wait |
