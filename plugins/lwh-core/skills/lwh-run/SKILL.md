@@ -62,7 +62,8 @@ Each item below says whether it happens in a question box or in the chat. Follow
 
 1. **How far to go.** **Question box:** one task, a number of tasks, the next milestone, or everything. Recommended option first.
 2. **When to pause.** **Question box,** together with item 1. Recommended: at the end of each milestone, so the user can look at the result and decide whether to continue. If the tasks have no milestones, offer a pause every few tasks and ask how many.
-3. **Things only you can do.** Look at every `you` task that is not `done`.
+3. **Worker budget.** **Question box,** together with items 1 and 2. At most 25 workers for this run, unless the user says another number. One worker is one dispatch. When the budget is spent the run stops cleanly, and `/lwh-run` picks it up later. Say in one line in your pre-flight message that the run will stop after that many workers.
+4. **Things only you can do.** Look at every `you` task that is not `done`.
    - **`skipped`:** the user already chose to leave it for later. Do not walk through it again. Name the skipped ones in one line: each id, a few words on what it is, and any task in this run that waits on it. Say that giving an id starts that one now. Put the line in your next message that ends a turn, and walk through a skipped task only when the user asks for it.
    - **`todo`:** read it and walk the user through it, as below.
 
@@ -77,9 +78,9 @@ Each item below says whether it happens in a question box or in the chat. Follow
    - On "done", check the result without reading any secret. For example, check that the variable's name is in `.env` and that its value is not empty, never what the value is. Set the task to `done`. If the check fails, say what is missing and wait again.
    - On "skip", set the task to `skipped` with a short note, and tell the user which tasks depend on it and will wait.
    - On a question or a problem, answer in the chat with the next step to take, and wait again.
-4. **Spending.** If the tasks use a paid service, such as an AI model, ask for a budget for this run for each one. Then add a step for the user, in the chat: set that limit in the provider's own dashboard, because no worker can see the bill. Write the budgets to `RUN.md`. Skip this question when nothing is paid.
-5. **Tools.** In a code project, check that git is installed, that git has a user name and email, and that the stack's runtime is there (Node, Python and so on, from `docs/plan.md` or the project's files). If anything is missing, **chat:** give the user the exact command in a code block and ask them to run it, or to let you run it.
-6. **Fewer interruptions.** **Chat:** explain in two lines that every permission prompt pauses the run until someone answers it. Offer to add a narrow set of allow rules to `.claude/settings.local.json`: editing files inside the project (`Edit(/**)`), the check command, `git add`, `git commit`, `git status`, `git diff`, `git log`, and the package manager's install and run commands, for example `Bash(npm install *)` and `Bash(npm run *)`. Show the exact rules as a list, one rule per line, ask for a yes or no in the same message, and wait. Add them only on a yes. Never suggest turning permission checks off. If prompts still appear afterwards, restarting Claude Code in this folder and running `/lwh-run` again picks the run back up.
+5. **Spending.** If the tasks use a paid service, such as an AI model, ask for a budget for this run for each one. Then add a step for the user, in the chat: set that limit in the provider's own dashboard, because no worker can see the bill. Write the budgets to `RUN.md`. Skip this question when nothing is paid.
+6. **Tools.** In a code project, check that git is installed, that git has a user name and email, and that the stack's runtime is there (Node, Python and so on, from `docs/plan.md` or the project's files). If anything is missing, **chat:** give the user the exact command in a code block and ask them to run it, or to let you run it.
+7. **Fewer interruptions.** **Chat:** explain in two lines that every permission prompt pauses the run until someone answers it. Offer to add a narrow set of allow rules to `.claude/settings.local.json`: editing files inside the project (`Edit(/**)`), the check command, `git add`, `git commit`, `git status`, `git diff`, `git log`, and the package manager's install and run commands, for example `Bash(npm install *)` and `Bash(npm run *)`. Show the exact rules as a list, one rule per line, ask for a yes or no in the same message, and wait. Add them only on a yes. Never suggest turning permission checks off. If prompts still appear afterwards, restarting Claude Code in this folder and running `/lwh-run` again picks the run back up.
 
 Then tell the user, briefly, what to expect:
 
@@ -93,13 +94,13 @@ Then tell the user, briefly, what to expect:
 
 - Create `.work/` if it does not exist.
 - In a code project with no git repository yet, run `git init`, write a `.gitignore` that covers `.work/`, `.env` and every other env file except the example, and `.claude/settings.local.json`, and make the first commit on a new branch `lwh/work`. In an existing repository, make sure `.work/` is in `.gitignore`, and if the project is on its main branch (`main` or `master`), switch to `lwh/work`. Create the branch if it does not exist. If it exists from an earlier run, switch to it and merge the main branch into it, so the new work starts from everything that was merged. If that merge has conflicts, stop and tell the user.
-- Write `.work/RUN.md`. Its first line is `state: running`. Then: scope, pauses, skipped items, budgets, handoff threshold (30% unless the user set another), where the index is, the reference documents, and how work is verified.
+- Write `.work/RUN.md`. Its first line is `state: running`. Then: scope, pauses, skipped items, the worker budget (`worker budget: <N>`), budgets for paid services, handoff threshold (30% unless the user set another), where the index is, the reference documents, and how work is verified.
 
 ## 4. The loop
 
 Repeat until a stop condition in step 7 is met.
 
-1. **Check for a stop request.** If `.work/STOP` exists, go to "When the user asks to stop".
+1. **Check before anything else.** If `.work/STOP` exists, go to "When the user asks to stop". Count the workers this run has dispatched as the lines in `.work/LOG.md`. If that count reached the `worker budget` in `RUN.md`, go to step 7 and stop cleanly.
 2. **Save what is there.** In a git project, run `git status --porcelain`. If anything is uncommitted, commit it as `wip: left by worker <N>`. Never commit a file that holds secrets: if one shows up, add it to `.gitignore` first.
 3. **Pick.** Read the rows of the index that are not done. A task is eligible when its status is `todo` or `in-progress`, its type is not `you`, and every task it depends on is `done`. Stay inside the current milestone until it is finished. A milestone is finished when every task in it is `done`, `blocked` or `skipped`. If the scope in `RUN.md` names particular tasks, one milestone or one type of task, pick only from those, even when an earlier milestone is unfinished.
 4. **Make the allowed list.** Take the eligible tasks in order, and stop the list at the next pause point or the end of the scope, whichever comes first. With a scope of one task, the list has one task. The worker may do only these tasks.
@@ -111,7 +112,7 @@ Repeat until a stop condition in step 7 is met.
 7. **When the worker returns,** check that the first line of `.work/HANDOFF.md` names this worker's number. Append one line to `.work/LOG.md`: time, worker number, each task with its status from the report, the verification result, and the blocks the worker named.
    - If the handoff does not name this worker (a crash, a power cut, a worker cut off), send a recovery worker. It gets the worker brief with the special instruction: "Rebuild the state from the project itself and the git log. Do not discard any change. Write a fresh HANDOFF.md, then stop." Then continue.
 8. **Do not stop to ask the user.** Workers make reasonable calls and log them in `.work/DECISIONS.md`. Anything only the user can resolve becomes a new `you` task, and the stuck task waits on it.
-9. **Count real failures only.** A worker that runs out of room with a task unfinished reports it as `progressing`. That is normal and never counts against the task, however many workers it takes. A task is `blocked` only after two `stuck` reports in a row. Set it to `blocked` with a short note, and move on.
+9. **Count real failures only, and cap the retries.** A worker that runs out of room with a task unfinished reports it as `progressing`. That is normal, and a task may take several workers. But it may not take forever: count the `progressing` reports for each task in `.work/LOG.md` and in this worker's report. After five on the same task, set it to `blocked` with a note listing what was tried, and move on. A task is `blocked` after two `stuck` reports in a row in the same way. Set it to `blocked` with a short note, and move on.
 
 ## 5. Recovery
 
@@ -147,6 +148,7 @@ Stop when any of these is true:
 - The scope in `.work/RUN.md` is reached.
 - Every task is done.
 - Every task left is `blocked`, `skipped`, or waits on one that is.
+- The worker budget in `RUN.md` is spent.
 - The user asked to stop.
 
 Before stopping:

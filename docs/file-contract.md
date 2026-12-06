@@ -180,7 +180,7 @@ For each paid service, pre-flight asks the user for a budget, and adds a step fo
 
 | File | Rule |
 |---|---|
-| `RUN.md` | First line `state: running`, `paused`, `stopped` or `finished`. Then how far to go, when to pause, skipped items, budgets, handoff threshold (default 30%), where the index is, the reference documents, how work is verified |
+| `RUN.md` | First line `state: running`, `paused`, `stopped` or `finished`. Then how far to go, when to pause, skipped items, the worker budget (`worker budget: <N>`, default 25), budgets for paid services, handoff threshold (default 30%), where the index is, the reference documents, how work is verified |
 | `HANDOFF.md` | Overwritten each time. First line `Worker <N> · <time>`. Then done, in progress, exact next steps, open problems, check command result |
 | `LOG.md` | One line per worker: time, worker number, each task with done / progressing / stuck, verification result, blocks used |
 | `DECISIONS.md` | One line per decision: `[technical]`, `[product]` or `[plan]`, what, why, worker and task. The outcome is added at the next pause: `accepted` or `changed: <task id>` for a decision the user saw, `recorded` for a purely technical one written into the plan without asking, `noted` for a line that was not a decision |
@@ -204,7 +204,8 @@ One line means one line. These files are read on every dispatch, so they must st
 - Each worker gets an allowed list of tasks, cut off at the next pause point or the scope limit, and never starts a task outside it.
 - A scope that names particular tasks, one milestone or one type of task limits the run to those, even when an earlier milestone is unfinished.
 - Before each dispatch the orchestrator commits anything left uncommitted as `wip: left by worker <N>`. No one runs `git reset --hard`, `git clean`, `git checkout -- .`, a force push or a branch delete.
-- A worker reports each task as `done`, `progressing` or `stuck`. Only two `stuck` reports in a row block a task. A blocked task gets one last try at the end with its full text and the failure notes.
+- A worker reports each task as `done`, `progressing` or `stuck`. Only two `stuck` reports in a row block a task, and after five `progressing` reports on the same task it is blocked with a note of what was tried. A blocked task gets one last try at the end with its full text and the failure notes.
+- The run has a worker budget (default 25, set in pre-flight). The orchestrator counts the workers it dispatched and stops cleanly when the budget is spent.
 - A milestone counts as finished for pauses when every task in it is `done`, `blocked` or `skipped`.
 - The orchestrator keeps its own context small (only rows not done, only the end of check output, browser walkthroughs in a subagent), and after any compaction re-reads its skill and `RUN.md`. At a pause after a long stretch it suggests `/clear` then `/lwh-run`.
 - To stop, the user runs `/lwh-stop` in a second window. Esc in the run's window cuts a worker off mid-change.
