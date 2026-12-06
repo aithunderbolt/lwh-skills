@@ -180,7 +180,8 @@ For each paid service, pre-flight asks the user for a budget, and adds a step fo
 
 | File | Rule |
 |---|---|
-| `RUN.md` | First line `state: running`, `paused`, `stopped` or `finished`. Then how far to go, when to pause, skipped items, the worker budget (`worker budget: <N>`, default 25), budgets for paid services, handoff threshold (default 30%), where the index is, the reference documents, how work is verified, and in a git project the branch the work is on (`branch: <name>`) |
+| `RUN.md` | First line `state: running`, `paused`, `stopped` or `finished`, then `heartbeat: <ISO time>`, rewritten before each dispatch and after each worker returns. Then how far to go, when to pause, skipped items, the worker budget (`worker budget: <N>`, default 25), budgets for paid services, handoff threshold (default 30%), where the index is, the reference documents, how work is verified, and in a git project the branch the work is on (`branch: <name>`) |
+| `HEARTBEAT` | One line, `<ISO time> · worker <N>`, rewritten by the worker at the start of each task and after each task. A heartbeat older than 60 minutes means the run crashed |
 | `HANDOFF.md` | Overwritten each time with open problems carried forward. First line `Worker <N> · <time>`, or `Worker <N> · <time> · review` for a reviewer. Then done, in progress, exact next steps, open problems, check command result. A reviewer reads only the open problems and next steps |
 | `LOG.md` | One line per worker: time, worker number, each task with done / progressing / stuck, verification result, blocks used |
 | `DECISIONS.md` | One line per decision: `[technical]`, `[product]` or `[plan]`, what, why, worker and task. The outcome is added at the next pause: `accepted` or `changed: <task id>` for a decision the user saw, `recorded` for a purely technical one written into the plan without asking, `noted` for a line that was not a decision |
@@ -193,7 +194,7 @@ One line means one line. These files are read on every dispatch, so they must st
 - `/lwh-run` with no `RUN.md`, or `state: finished`, is a fresh run with a full pre-flight.
 - `paused` or `stopped` resumes. It still walks through any new `you` tasks.
 - A `skipped` `you` task is named in one line at the start of a run, with what waits on it, and walked through only when the user gives its id.
-- `running` at start means another window is running it, or it crashed. The orchestrator asks; a crash gets a recovery worker first.
+- `running` at start means another window is running it, or it crashed. A heartbeat older than 60 minutes, or a `STOP` file left with one, means it crashed. The orchestrator asks; a crash gets a recovery worker first.
 - A finished run moves its files into `.work/archive/<date-time>/` and leaves a `RUN.md` with `state: finished`.
 - A later run in a project where `lwh/work` already exists switches to it and merges the main branch into it first.
 - `/lwh-stop` writes `STOP` only when the state is `running`.

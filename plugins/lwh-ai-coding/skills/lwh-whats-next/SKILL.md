@@ -21,10 +21,14 @@ If the project folder is the user's home folder, the Desktop, Documents or Downl
 
 Read the first line of `.work/RUN.md` (its `state:`), the plan's frontmatter, whether `docs/design.md` exists, the rows of the task index that are not `done`, and the first three lines of `docs/security-report.md`. Check in this order and stop at the first match:
 
+Find the heartbeat before you use the table: the `heartbeat:` line in `RUN.md`, or the time in `.work/HEARTBEAT`. Compare it with the clock. A gap of more than 60 minutes means the run crashed, because a worker that is still going updates it at every task.
+
 | What you find | Where they are | Next command |
 |---|---|---|
-| `.work/STOP` exists and `RUN.md` says `state: running` | A stop was requested and the run is winding down | Nothing. It stops by itself at the next clean point |
-| `RUN.md` says `state: running` | A run is going, or it crashed | If no window is running it, `/lwh-run` recovers and continues |
+| `.work/STOP` exists, `RUN.md` says `state: running`, heartbeat under 60 minutes old | A stop was requested and the run is winding down | Nothing. It stops by itself at the next clean point |
+| `.work/STOP` exists, but the heartbeat is over 60 minutes old | The run crashed before the stop took effect | `/lwh-run` recovers it. The stop request is stale |
+| `RUN.md` says `state: running`, heartbeat over 60 minutes old | The run crashed | `/lwh-run` recovers and continues |
+| `RUN.md` says `state: running`, heartbeat under 60 minutes old | A run is going | Nothing if a window is running it; if none is, `/lwh-run` recovers and continues |
 | `RUN.md` says `state: paused` or `stopped` | A run stopped partway | `/lwh-run` continues it |
 | `.work/INDEX.md` with tasks not done | A run over the user's own task list is partway | `/lwh-run` |
 | No `docs/plan.md`, no code | Starting from an idea | `/lwh-plan-app`, or `/lwh-guide` for a tour first |

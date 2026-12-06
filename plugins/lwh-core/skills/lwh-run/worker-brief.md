@@ -23,7 +23,10 @@ Paid services and budgets: <from RUN.md, or "none">. Make only the paid calls a 
 need.
 
 Rules:
-- When you start a task, set its status to in-progress in <index file>.
+- When you start a task, set its status to in-progress in <index file>, and write .work/HEARTBEAT
+  with one line: the current ISO time and your worker number, for example
+  "2026-01-02T10:30:00Z · worker 4". Write it again after you finish each task. The orchestrator
+  uses it to tell a live run from a crashed one.
 - Finish each task as a complete piece that works end to end. In code, build in modules with
   clear separation, following the structure the reference documents describe, and follow every
   rule in CLAUDE.md's "Rules every change follows".

@@ -21,6 +21,8 @@ Also check this milestone's work against every rule in CLAUDE.md's "Rules every 
 Tick each box in your task that holds. One that does not becomes a finding.
 
 How to work:
+- Keep .work/HEARTBEAT alive: write one line with the current ISO time and your worker number
+  when you start and after each area or finding, for example "2026-01-02T10:30:00Z · worker 4".
 - Try to break it. Look for what is missing or wrong, not for reasons it is fine.
 - Test only this project, running locally. Outside services may be used in their test or
   sandbox mode with test keys, within the budgets: <from RUN.md, or "none">. Never a real
