@@ -8,7 +8,7 @@
 // every skill. Edit the file in shared/, then run this.
 // Line endings are ignored when comparing, so a Windows checkout does not look out of date.
 
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,6 +38,24 @@ for (const file of files) {
     else {
       writeFileSync(target, content);
       console.log(`Wrote ${skillDir}/${file}`);
+    }
+  }
+}
+
+// Copies whose source is gone. A copy is recognised by the "Copied from shared/<file>" marker in
+// its first line, so a skill's own files are never touched.
+const markerRe = /^<!-- Copied from shared\/(\S+) by scripts\/sync-shared\.mjs\./;
+for (const skillDir of skillDirs) {
+  const dir = join(root, skillDir);
+  for (const name of readdirSync(dir, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name)) {
+    const firstLine = norm(readFileSync(join(dir, name), 'utf8')).split('\n')[0];
+    const found = firstLine.match(markerRe);
+    if (!found || files.includes(found[1])) continue;
+    stale++;
+    if (check) console.log(`Orphaned copy: ${skillDir}/${name}`);
+    else {
+      rmSync(join(dir, name));
+      console.log(`Removed ${skillDir}/${name}`);
     }
   }
 }

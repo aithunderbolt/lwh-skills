@@ -10,7 +10,7 @@
 // The book comparison is an optional step for the maintainer: it reports blocks that are in the
 // book but not in blocks-meta.json, the other way round, and parts that differ.
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, renameSync, readdirSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -154,9 +154,22 @@ if (args.includes('--check')) {
   process.exit(0);
 }
 
+// Build each folder beside the old one and swap it in at the end, so an interrupted build
+// leaves the previous blocks/ untouched.
 for (const outDir of outDirs) {
-  rmSync(outDir, { recursive: true, force: true });
-  mkdirSync(outDir, { recursive: true });
-  for (const [f, c] of files) writeFileSync(join(outDir, f), c);
+  const tmp = `${outDir}.tmp`;
+  const old = `${outDir}.old`;
+  rmSync(tmp, { recursive: true, force: true });
+  rmSync(old, { recursive: true, force: true });
+  mkdirSync(tmp, { recursive: true });
+  for (const [f, c] of files) writeFileSync(join(tmp, f), c);
+  try {
+    if (existsSync(outDir)) renameSync(outDir, old);
+    renameSync(tmp, outDir);
+  } catch (e) {
+    if (!existsSync(outDir) && existsSync(old)) renameSync(old, outDir);
+    throw e;
+  }
+  rmSync(old, { recursive: true, force: true });
 }
 console.log(`Wrote ${count} blocks in ${meta.parts.length} parts to the blocks/ folder of ${BLOCK_SKILLS.join(', ')}`);
