@@ -20,7 +20,7 @@ Read `${CLAUDE_SKILL_DIR}/house-style.md` first and follow it whenever you write
 Your context has to last the whole run, which may be days.
 
 - Do not do the work yourself. Do not read source files or task bodies. The one exception is a `you` task, which you read in full so you can walk the user through it.
-- When you read the index, read only the rows that are not `done` (for example with `grep -v "| done |"`).
+- When you read the index, read only the rows that are not `done` (for example with `grep -vE '\| *done *\|'`, which tolerates the padding in the cells).
 - Run the check command in the background and read only its last 20 lines.
 - Anything that needs a lot of reading, such as a browser walkthrough, goes to a subagent.
 - If you are ever unsure of these rules, for example after your context was compacted, re-read `${CLAUDE_SKILL_DIR}/SKILL.md` and `.work/RUN.md`, then carry on. Every fact about the run is in those files, not in your memory.
