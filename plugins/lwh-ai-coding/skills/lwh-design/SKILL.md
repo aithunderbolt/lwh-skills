@@ -24,7 +24,7 @@ Read `docs/plan.md`.
 - **The app has no screens,** such as a command-line tool or an API: say in one line that there is nothing to design, name `/lwh-make-tasks`, and stop.
 - **`docs/design.md` exists:** the user is changing the design. See "Changing a design" below.
 - **`docs/design/` has mockups but there is no `docs/design.md`:** an earlier design was started and not finished. Say so in one line, look at what is there, and continue from the first step that is not done. Do not start over.
-- **The folder already has code with screens:** send a subagent to report in 30 lines or fewer how the screens are styled now: the colours, fonts and spacing in use, the shared components, and where the styles live. Then ask the user in chat whether to keep the current look and write it down, or to redesign. When they keep it, skip to "Write the design" and build mockups only for the screens that do not exist yet.
+- **The folder already has code with screens:** send a subagent to report in 30 lines or fewer how the screens are styled now: the colours, fonts and spacing in use, the shared components, and where the styles live. Then ask the user in chat whether to keep the current look and write it down, or to redesign. When they keep it, follow "Keeping the current look" below.
 
 From the plan you need: what the app is, who it is for, the screens and their actions under "What people can do", the stack, and what the blocks table says about Responsive design, Accessibility and Screen states. Never ask the user something the plan already answers.
 
@@ -56,6 +56,18 @@ A design looks generic when nothing in it comes from the app itself. Before any 
 - **The default look.** Describe what you would produce for any app of this kind with no thought. Then read [defaults-to-avoid.md](defaults-to-avoid.md). Where the user's words and reference leave a choice open, do not spend it on a default.
 
 An app people work in is not a landing page. Keep the structure conventional, so nobody has to learn where things are. It becomes distinctive through care in the details and one confident choice, not through novelty everywhere.
+
+## Keeping the current look
+
+When the user chose to keep the app's current look, follow these steps instead of steps 3 to 6. Step 7 still applies.
+
+1. **Write the values down.** Read the style report and the app's own styles. Write `docs/design/design.css` from the colours, type, spacing and shared components the app already uses, each as a named value. Copy the values from the app; change none of them.
+2. **Write `docs/design.md`.** Use [design-template.md](design-template.md). In "Direction", say this is the look the app already has and where its values came from. In "References", name the app's own styles. List the components the screens already share.
+3. **Mock up only the screens that do not exist yet.** Follow step 4 for those screens: the same brief, one subagent for every three or four, using `design.css` and not changing it. Each new screen follows the closest existing one.
+4. **Write `docs/design/index.html`.** It links to the new mockups. When there are no new mockups, it says in a line that every screen already exists, and links to the app.
+5. **Skip step 5.** There is no new look to judge. Go to step 7.
+
+If the app's styles cannot be read well enough to write a `design.css` and a `docs/design.md` that workers can follow, say so in one line, and take the redesign path instead.
 
 ## 3. Build the directions
 
@@ -113,7 +125,7 @@ Fix the serious ones. One round only: do not send a second reviewer.
 
 Read [design-template.md](design-template.md) and write `docs/design.md` in that shape. It is short: it says what was chosen and how to use it. The values themselves live in `docs/design/design.css`.
 
-Write it now, before the user's last look. They chose the direction in step 3, so the file records a decision that was made. Writing it here means the design is complete even if the user moves straight on to the tasks.
+Write it now, before the user's last look. On the redesign path they chose the direction in step 3; on the keep-the-current-look path the design is the app's own look, written down. Either way the file records a decision that was made. Writing it here means the design is complete even if the user moves straight on to the tasks.
 
 A screen that got no mockup is still listed in the "Screens" table, with the mockup it follows.
 
@@ -133,8 +145,8 @@ This is only for small details with one sensible answer. A missing screen, a new
 
 - The path of `docs/design/index.html` in a code block.
 - The list of screens.
-- One line on what the review found and what you fixed.
-- A numbered list, "What the mockups decided that the plan did not say", and that these are now written into the plan.
+- On the redesign path, one line on what the review found and what you fixed.
+- A numbered list, "What the mockups decided that the plan did not say", and that these are now written into the plan. On the keep-the-current-look path, only what the new mockups decided.
 - The question "What would you change?".
 - The next step for when they are happy: `/lwh-make-tasks`, which splits the plan into tasks that follow this design.
 

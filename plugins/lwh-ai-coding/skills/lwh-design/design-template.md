@@ -8,10 +8,10 @@ Keep every heading exactly as written here, in English, whatever language the co
 # Design: <App name>
 
 ## Direction
-Three or four lines: how the app should feel, who it is for, and why this look fits it. End with the one thing a person should remember about how it looks.
+Three or four lines: how the app should feel, who it is for, and why this look fits it. End with the one thing a person should remember about how it looks. When the user kept the app's current look, say what that look is and where its values came from.
 
 ## References
-What the user brought, what was taken from it, and what was chosen without it. "None" when the user brought nothing.
+What the user brought, what was taken from it, and what was chosen without it. "None" when the user brought nothing. When the user kept the app's current look, name the app's own styles.
 
 ## Colours
 | Name | Used for |
