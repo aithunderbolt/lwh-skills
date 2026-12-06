@@ -92,6 +92,7 @@ Then tell the user, briefly, what to expect:
 
 **Set up the run.**
 
+- **Start from a clean baseline.** In a git project, run `git status --porcelain`. If it lists anything, those are the user's own changes, not a worker's: show them in a short line, and offer to commit them as `chore: work before run`. Do that only on a yes. If the user says no, stop and ask them to commit or stash their work themselves, so the run never mixes it with a worker's. Only changes made after this baseline are ever committed as `wip: left by worker <N>`.
 - Create `.work/` if it does not exist.
 - In a code project with no git repository yet, run `git init`, write a `.gitignore` that covers `.work/`, `.env` and every other env file except the example, and `.claude/settings.local.json`, and make the first commit on a new branch `lwh/work`. In an existing repository, make sure `.work/` is in `.gitignore`, and if the project is on its main branch (`main` or `master`), switch to `lwh/work`. Create the branch if it does not exist. If it exists from an earlier run, switch to it and merge the main branch into it, so the new work starts from everything that was merged. If that merge has conflicts, stop and tell the user.
 - Write `.work/RUN.md`. Its first line is `state: running`. Then: scope, pauses, skipped items, the worker budget (`worker budget: <N>`), budgets for paid services, handoff threshold (30% unless the user set another), where the index is, the reference documents, and how work is verified.
@@ -101,7 +102,7 @@ Then tell the user, briefly, what to expect:
 Repeat until a stop condition in step 7 is met.
 
 1. **Check before anything else.** If `.work/STOP` exists, go to "When the user asks to stop". Count the workers this run has dispatched as the lines in `.work/LOG.md`. If that count reached the `worker budget` in `RUN.md`, go to step 7 and stop cleanly.
-2. **Save what is there.** In a git project, run `git status --porcelain`. If anything is uncommitted, commit it as `wip: left by worker <N>`. Never commit a file that holds secrets: if one shows up, add it to `.gitignore` first.
+2. **Save what is there.** In a git project, run `git status --porcelain`. If anything is uncommitted, it is work a worker left, because pre-flight started from a clean baseline: commit it as `wip: left by worker <N>`. Never commit a file that holds secrets: if one shows up, add it to `.gitignore` first.
 3. **Pick.** Read the rows of the index that are not done. A task is eligible when its status is `todo` or `in-progress`, its type is not `you`, and every task it depends on is `done`. Stay inside the current milestone until it is finished. A milestone is finished when every task in it is `done`, `blocked` or `skipped`. If the scope in `RUN.md` names particular tasks, one milestone or one type of task, pick only from those, even when an earlier milestone is unfinished.
 4. **Make the allowed list.** Take the eligible tasks in order, and stop the list at the next pause point or the end of the scope, whichever comes first. With a scope of one task, the list has one task. The worker may do only these tasks.
 5. **Dispatch one worker.** Use a fresh `general-purpose` subagent, never a copy of this conversation. One worker at a time: workers share one project, and two at once would collide.

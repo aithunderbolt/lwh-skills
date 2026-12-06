@@ -203,7 +203,7 @@ One line means one line. These files are read on every dispatch, so they must st
 - One worker at a time. The orchestrator waits for each worker to finish before it does anything else, whether the worker runs in the foreground or the background.
 - Each worker gets an allowed list of tasks, cut off at the next pause point or the scope limit, and never starts a task outside it.
 - A scope that names particular tasks, one milestone or one type of task limits the run to those, even when an earlier milestone is unfinished.
-- Before each dispatch the orchestrator commits anything left uncommitted as `wip: left by worker <N>`. No one runs `git reset --hard`, `git clean`, `git checkout -- .`, a force push or a branch delete.
+- Pre-flight starts from a clean baseline: a dirty tree is shown to the user and committed as `chore: work before run` only on a yes, or the run stops. Before each dispatch the orchestrator commits anything left uncommitted since then as `wip: left by worker <N>`. No one runs `git reset --hard`, `git clean`, `git checkout -- .`, a force push or a branch delete.
 - A worker reports each task as `done`, `progressing` or `stuck`. Only two `stuck` reports in a row block a task, and after five `progressing` reports on the same task it is blocked with a note of what was tried. A blocked task gets one last try at the end with its full text and the failure notes.
 - The run has a worker budget (default 25, set in pre-flight). The orchestrator counts the workers it dispatched and stops cleanly when the budget is spent.
 - A milestone counts as finished for pauses when every task in it is `done`, `blocked` or `skipped`.
