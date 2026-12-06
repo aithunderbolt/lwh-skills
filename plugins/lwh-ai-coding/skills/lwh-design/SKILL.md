@@ -59,11 +59,11 @@ An app people work in is not a landing page. Keep the structure conventional, so
 
 ## Keeping the current look
 
-When the user chose to keep the app's current look, follow these steps instead of steps 3 to 6. Step 7 still applies.
+When the user chose to keep the app's current look, follow these steps instead of steps 1 to 6. Step 7 still applies.
 
 1. **Write the values down.** Read the style report and the app's own styles. Write `docs/design/design.css` from the colours, type, spacing and shared components the app already uses, each as a named value. Copy the values from the app; change none of them.
 2. **Write `docs/design.md`.** Use [design-template.md](design-template.md). In "Direction", say this is the look the app already has and where its values came from. In "References", name the app's own styles. List the components the screens already share.
-3. **Mock up only the screens that do not exist yet.** Follow step 4 for those screens: the same brief, one subagent for every three or four, using `design.css` and not changing it. Each new screen follows the closest existing one.
+3. **Mock up only the screens that do not exist yet.** Build them the way step 4 describes: the same brief, one subagent for every three or four, using `design.css` and not changing it. Each new screen follows the closest existing one.
 4. **Write `docs/design/index.html`.** It links to the new mockups. When there are no new mockups, it says in a line that every screen already exists, and links to the app.
 5. **Skip step 5.** There is no new look to judge. Go to step 7.
 
