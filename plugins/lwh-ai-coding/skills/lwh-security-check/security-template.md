@@ -27,10 +27,16 @@ What would hurt most: <the user's answer>. Who might try: <the user's answer>.
 Every finding says what an attacker gains. A good practice that was skipped, with nothing to gain, is low at most. If you cannot say what could go wrong, it is not a finding: put it under "Noted" in one line, or leave it out.
 
 ## What to do with a finding
-- **high or medium:** write a test that fails for the right reason, and mark it as an expected failure so the check command still passes. Then add the finding under "Findings".
+- **high or medium:** write a test that fails for the right reason, and mark it as an expected failure so the check command still passes: `pytest.mark.xfail(strict=True)` in pytest, `test.failing` in Jest, or your framework's equivalent. If it has none, add the test's name to a known-fail list that the check command skips by name; the fix task removes that entry. Never skip or comment out a test. Then add the finding under "Findings".
 - **low:** add the finding under "Findings". No test.
 - Create no fix task and fix nothing. The user reads the report first and chooses what gets fixed.
 - A box under "Blocks to check" that does not hold is a finding. Tick the ones that hold.
+
+## How to test safely
+- Use a throwaway copy of the app and its own test database, or marked test data that the test removes afterwards. Never real data.
+- Never run load tests or denial-of-service tests. Never flood a form, an endpoint or an upload.
+- For a login, try at most a handful of wrong passwords, and stop when the app locks the account or the source. Never aim to leave a lockout behind.
+- For server-side request forgery, never target a real cloud metadata endpoint or anything outside the test machine. Use a sentinel or local address, and assert that the app refuses it.
 
 ## Findings
 Filled in by the reviewer, worst first. "None" when nothing was found.
@@ -55,7 +61,7 @@ Filled in by the reviewer: things seen that are not findings, one line each.
 Filled in by the reviewer: what this task did not cover.
 ```
 
-- "How to rate a finding" and "What to do with a finding" go into every security task word for word, with the three `<>` parts filled in. The reviewer reads only the task.
+- "How to rate a finding", "What to do with a finding" and "How to test safely" go into every security task word for word, with the three `<>` parts filled in. The reviewer reads only the task.
 - When the plan says the app uses the user's own accounts or controls real devices, add one line to "What to review": test with fakes, or with a throwaway copy of the app that has made-up keys, and never with the keys in the project's env file.
 
 ## A `fix` task from a finding
@@ -116,6 +122,6 @@ What this check did not cover, such as the hosting setup, the live site, and any
 
 - The first three lines keep exactly this form. `Waiting for fixes` is `none` when no chosen fix is open.
 - Findings are numbered once, across the three levels, and keep their numbers.
-- A state is one of: `open`, `to fix: <task id>`, `fixed: <task id>`, `left by your choice`.
+- A state is one of: `open`, `to fix: <task id>`, `fixed: <task id>`, `left by your choice`. A finding is only `fixed` once its test, run without the expected-failure mark, passes; the report records that result.
 - A level with no findings says "None found."
 - A later check adds its tasks to the `Security tasks` line, adds its findings with the next numbers, and moves `Covers commit` forward. Earlier findings stay.

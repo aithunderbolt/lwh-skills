@@ -62,7 +62,7 @@ Add `security` tasks to `docs/tasks/` and the index, in a milestone of their own
 - **Dependencies:** known problems in the packages the app uses. Run the dependency scan again, and check what it is set to ignore (the Dependency scanning block).
 - **AI features,** if the app has them: instructions hidden in user content, leaking private data through the model.
 
-Each task says what to try to break and lists its blocks with each block's check copied in from its part file, so the task stands on its own. Each task also carries the rating rules and what to do with a finding, word for word from the template, with the user's two answers filled in. Skip an area that does not apply, and say that you skipped it. Start with the areas the user said matter most.
+Each task says what to try to break and lists its blocks with each block's check copied in from its part file, so the task stands on its own. Every task also carries the "How to test safely" rules and the expected-failure mechanisms from the template. Each task also carries the rating rules and what to do with a finding, word for word from the template, with the user's two answers filled in. Skip an area that does not apply, and say that you skipped it. Start with the areas the user said matter most.
 
 For the scans: T00 already put both into the check command, so they have run on every check since the first commit. The security tasks check them again: that both still run, that they cover the whole project and the full git history, and that every ignored finding has a reason in `CLAUDE.md` that still holds. If the project has no scans yet, for example a task list the user wrote themselves, that is a medium finding. Its fix adds them to the check command, with each tool installed inside the project, for example as a dev dependency, or run through the package manager. A scan result that cannot be fixed in the project, such as a problem deep in a dev tool, is a low finding with its reason.
 
@@ -125,8 +125,8 @@ Then name the next step:
 
 A run has worked on the fixes the report was waiting for.
 
-- Set each finding whose fix task is `done` to `fixed: <task id>`.
-- A fix task that ended `blocked` leaves its finding `open`. Add the reason from the task's note.
+- For each finding whose fix task is `done`, remove its expected-failure mark, run the test under its "Shown by", and record pass or fail in the report. Only when it passes, set the finding to `fixed: <task id>`.
+- A fix task that ended `blocked`, or whose test still fails, leaves its finding `open`. Add the reason from the task's note.
 - Set `Covers commit` to the current commit, and `Waiting for fixes` to `none`.
 - In a git project, commit the report with the message `docs: security report`.
 
