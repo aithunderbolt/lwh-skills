@@ -15,3 +15,12 @@
 - Kind: checkable
 - Proof: test
 - Done when: Times are stored in UTC and shown in the user's time zone. A test saves a time in one time zone and reads it in another, and both show the same moment.
+
+### Regression tests
+- What: A test added with every bug fix, so the same bug cannot come back unnoticed.
+- Applies when: every app.
+- Stage: day-one
+- Kind: checkable
+- Scope: cross-cutting
+- Proof: review
+- Done when: Every bug fix comes with a test that fails without the fix and passes with it, and the check command runs it.

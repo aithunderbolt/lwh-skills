@@ -486,6 +486,7 @@ File: `don-t-ship-bugs.md`
 |---|---|---|---|---|---|
 | Environments | the app is going live | go-live | checkable |  |  |
 | Store times in UTC | the app stores dates or times | day-one-if | checkable | test |  |
+| Regression tests | every app | day-one | checkable | review | cross-cutting |
 
 ## Get the details right
 

@@ -1,6 +1,6 @@
 {
   "name": "lwh-ai-coding",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Plan an app, stress-test the plan, design its screens, split it into tested tasks, and security-check the result, learning each building block along the way. Uses lwh-core to run the tasks.",
   "author": {
     "name": "Hasan Aboul Hasan"

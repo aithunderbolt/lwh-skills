@@ -7,7 +7,7 @@ Claude Code skills that take you from an app idea to a built, tested app, and te
 
 Every decision stays yours. The skills explain each choice, recommend one, and let you pick, or say "decide the rest".
 
-**Early release, version 0.1.0.** Tested on Claude Code 2.1.319. Expect rough edges, and please [report what you find](#report-a-problem).
+**Early release, version 0.1.1.** Tested on Claude Code 2.1.319. Expect rough edges, and please [report what you find](#report-a-problem).
 
 ## Install
 
