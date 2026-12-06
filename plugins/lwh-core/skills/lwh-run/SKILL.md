@@ -94,8 +94,8 @@ Then tell the user, briefly, what to expect:
 
 - **Start from a clean baseline.** In a git project, run `git status --porcelain`. If it lists anything, those are the user's own changes, not a worker's: show them in a short line, and offer to commit them as `chore: work before run`. Do that only on a yes. If the user says no, stop and ask them to commit or stash their work themselves, so the run never mixes it with a worker's. Only changes made after this baseline are ever committed as `wip: left by worker <N>`.
 - Create `.work/` if it does not exist.
-- In a code project with no git repository yet, run `git init`, write a `.gitignore` that covers `.work/`, `.env` and every other env file except the example, and `.claude/settings.local.json`, and make the first commit on a new branch `lwh/work`. In an existing repository, make sure `.work/` is in `.gitignore`, and if the project is on its main branch (`main` or `master`), switch to `lwh/work`. Create the branch if it does not exist. If it exists from an earlier run, switch to it and merge the main branch into it, so the new work starts from everything that was merged. If that merge has conflicts, stop and tell the user.
-- Write `.work/RUN.md`. Its first line is `state: running`. Then: scope, pauses, skipped items, the worker budget (`worker budget: <N>`), budgets for paid services, handoff threshold (30% unless the user set another), where the index is, the reference documents, and how work is verified.
+- In a code project with no git repository yet, run `git init`, write a `.gitignore` that covers `.work/`, `.env` and every other env file except the example, and `.claude/settings.local.json`, and make the first commit on a new branch `lwh/work`. In an existing repository, make sure `.work/` is in `.gitignore`. Run `git branch --show-current`. From any branch other than `lwh/work`, switch to `lwh/work`: create it if it does not exist; if it exists from an earlier run, switch to it and merge the main branch into it, so the new work starts from everything that was merged. If that merge has conflicts, or the user does not want the branch changed, stop and ask. The run only ever reports a branch it is really on.
+- Write `.work/RUN.md`. Its first line is `state: running`. Then: scope, pauses, skipped items, the worker budget (`worker budget: <N>`), budgets for paid services, handoff threshold (30% unless the user set another), where the index is, the reference documents, how work is verified, and in a git project the branch the work is on (`branch: <name>`).
 
 ## 4. The loop
 
@@ -157,7 +157,7 @@ Before stopping:
 1. If any task is `blocked`, give it one last try: a fresh worker gets the full task text plus the notes from the failed attempts. If it fails again, it stays blocked.
 2. Verify the work yourself one last time, update `.work/REPORT.md`, and go through any open decisions as at a pause.
 3. If the run is finished (the scope is reached or every task is done), archive it. Move `RUN.md`, `HANDOFF.md`, `LOG.md`, `DECISIONS.md` and `REPORT.md` into `.work/archive/<date-time>/`, then write a new `.work/RUN.md` with two lines: `state: finished` and the archive folder. Otherwise set `state: stopped`.
-4. In a git project, explain in one line that the work is on the branch `lwh/work`, and offer to merge it into the main branch on this computer. Merge only on a yes, and never push.
+4. In a git project, run `git branch --show-current` and tell the user in one line that the work is on that branch, which is the one recorded in `RUN.md` and holds every commit of the run. Offer to merge it into the main branch on this computer. Merge only on a yes, and never push.
 
 Your last message is short: what was done, the result of the verification, what is blocked or waiting and why, where the report is, and the next command to run. If it tells the user how to try the result, each command is in a code block on its own line.
 
