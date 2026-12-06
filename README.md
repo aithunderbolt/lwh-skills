@@ -68,8 +68,11 @@ Each command ends by telling you the next one. `/lwh-whats-next` tells you where
 - **A few answers before it starts:** how far to go, when to pause, the accounts or keys only you can create, and a spending limit for any paid service.
 - **The window open and the computer awake.** A run pauses whenever a permission prompt appears. `/lwh-run` offers a few narrow allow rules so that happens less.
 - **Time and usage.** A long run can use a large share of your plan's usage. You choose how far each run goes, so start with one milestone. Mockups take time too: one app with 21 screens took 83 minutes, which is why `/lwh-design` offers to mock up only the main screens of a big app.
+- **A limit on retries.** A task that keeps making a little progress is stopped after five tries and marked blocked, with a note of what was tried. Each run also has a worker budget, 25 by default set in pre-flight, and stops cleanly when it is reached. Running `/lwh-run` again continues from there.
 
 Work happens on a branch called `lwh/work`. Nothing is pushed or deployed. At the end, the run offers to merge the branch on your computer.
+
+The security check attacks your app only on your own machine, with a throwaway copy or test data. It never runs load or denial-of-service tests, and it stops at the first login lockout.
 
 These skills do not put your app online yet. The plan lists what is needed before real users, under "Before going live".
 
@@ -99,7 +102,7 @@ Then run `/lwh-plan-app`. Edits to the skills take effect after `/reload-plugins
 - Every skill is self-contained: it reads only its own folder, so it works when installed on its own with `npx skills`. Files that several skills need are copied into each one by the two scripts below.
 - How the skills talk to users lives in `shared/house-style.md`. Edit it there, then run `node scripts/sync-shared.mjs` to copy it into every skill.
 - The blocks live in `scripts/blocks-meta.json`. Edit it there, then run `node scripts/build-blocks.mjs`, which checks every field and rebuilds the `blocks/` folder of each skill that reads them. Never edit those folders by hand.
-- Before a release, run `node scripts/sync-shared.mjs --check` and `node scripts/build-blocks.mjs --check`, then bump `version` in each plugin's `plugin.json` and tag the commit.
+- Before a release, run `node scripts/sync-shared.mjs --check` and `node scripts/build-blocks.mjs --check`, then bump `version` in each plugin's `plugin.json` and tag the commit. GitHub Actions runs both checks on every push and pull request.
 - `main` gets release commits only. Plugin users get a change when the version changes, but `npx skills update` takes whatever is on `main`.
 
 ## License
