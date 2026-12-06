@@ -263,8 +263,8 @@ Findings are rated against the app as it is really used, and the recommendation 
 
 | Level | Meaning | Recommendation |
 |---|---|---|
-| high | Someone who should not be able to can do the damage the user named, or reach private data, money or another person's account, with nothing special needed | fix now |
-| medium | Real damage, but only under a special condition | fix before going live |
+| high | Someone who should not be able to can do the damage the user named, or reach private data, money or another person's account, with nothing special needed. An ordinary account anyone can create is not special: another user's data, money or an admin action reachable with one is high | fix now |
+| medium | Real damage, but only under a special condition other than having an ordinary account | fix before going live |
 | low | Hardening, with no known way to do harm in this app | leave |
 
 A finding must say what an attacker gains. A good practice that was skipped, with nothing to gain, is low at most.

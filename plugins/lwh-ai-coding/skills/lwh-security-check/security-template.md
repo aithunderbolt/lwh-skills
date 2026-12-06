@@ -20,8 +20,8 @@ The area, and what to try to break, as a list. Say what applies to this app and 
 Rate each finding against this app as it is really used: <who uses it and where it runs, from the plan>.
 What would hurt most: <the user's answer>. Who might try: <the user's answer>.
 
-- **high:** someone who should not be able to can do that damage, or reach private data, money or another person's account, and needs nothing special to do it.
-- **medium:** real damage, but only under a special condition: a setting left wrong, a login the attacker must already have, exact timing, or a second mistake.
+- **high:** someone who should not be able to can do that damage, or reach private data, money or another person's account, and needs nothing special to do it. An ordinary account that anyone can create is not special: another user's data, money, or an admin action reachable with one is high.
+- **medium:** real damage, but only under a special condition other than having an ordinary account: a setting left wrong, exact timing, or a second mistake.
 - **low:** hardening. No way was found to do harm with it in this app.
 
 Every finding says what an attacker gains. A good practice that was skipped, with nothing to gain, is low at most. If you cannot say what could go wrong, it is not a finding: put it under "Noted" in one line, or leave it out.
